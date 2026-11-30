@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Figtree:wght@400;500;700&display=swap">
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <style>
 /* Layout: a late-night TV game show in a pine forest. Host = big screen stage; players = phone buzzer pads. */
 :root {
@@ -95,7 +96,11 @@ input:focus { border-color: var(--gold); outline: none; }
 
 #h-lobby { flex: 1; display: grid; gap: 28px; align-content: center; text-align: center; }
 #h-lobby h1 { font-size: clamp(2rem, 5vw, 3.6rem); }
-.join-steps { color: var(--muted); font-size: 1.15rem; max-width: 46rem; margin: 0 auto; }
+.join-steps { color: var(--muted); font-size: 1.15rem; max-width: 30rem; margin: 0; text-align: left; }
+.join-row { display: flex; align-items: center; justify-content: center; gap: 28px; flex-wrap: wrap; }
+.qr { flex: none; width: clamp(150px, 18vw, 220px); aspect-ratio: 1; max-width: 100%; padding: 12px; border-radius: 18px; background: #fff; box-shadow: 0 0 0 6px rgba(246,198,91,.35), 0 12px 40px rgba(0,0,0,.4); }
+.qr svg { display: block; width: 100%; height: 100%; }
+.join-steps .scan { display: block; font: 700 1.3rem/1.2 var(--display); color: var(--frost); margin-bottom: 8px; }
 .join-steps code { color: var(--frost); background: rgba(0,0,0,.35); padding: 2px 8px; border-radius: 6px; word-break: break-all; }
 
 .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
@@ -272,7 +277,10 @@ input:focus { border-color: var(--gold); outline: none; }
         <span class="eyebrow">Waiting for players</span>
         <h1 style="margin-top:12px">Grab your phones</h1>
       </div>
-      <p class="join-steps">Open <code id="h-url"></code> on your phone, tap <b>Join</b>, type your name and the game password.</p>
+      <div class="join-row">
+        <div class="qr" id="h-qr" role="img" aria-label="QR code that opens the game's join page" hidden></div>
+        <p class="join-steps"><span class="scan">Scan to join</span>Or open <code id="h-url"></code> on your phone and tap <b>Join</b>. Then type your name and the game password.</p>
+      </div>
       <div class="cards" id="h-lobby-cards"></div>
       <div><button class="btn big" id="h-start" disabled>Start the quiz</button></div>
     </div>
@@ -570,6 +578,7 @@ $('#go-join').onclick = () => { $('#home-choose').hidden = true; $('#join-form')
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => { $('#host-form').hidden = $('#join-form').hidden = true; $('#home-choose').hidden = false; });
 $('#join-name').value = store.get('name') || '';
 $('#join-pw').value = store.get('pw') || '';
+if (location.hash === '#join') $('#go-join').click(); // the host's QR code lands here
 if (typeof Peer === 'undefined') { $('#host-err').textContent = $('#join-err').textContent = 'Could not load the connection library. Check your internet connection and reload.'; }
 
 $('#host-form').onsubmit = e => {
@@ -602,7 +611,9 @@ function hostOpen(pw) {
   peer.on('open', () => {
     Hs.opened = true;
     showScreen('host'); showIn('.hscreen', 'h-lobby');
-    $('#h-url').textContent = location.href.split('#')[0];
+    const url = location.href.split('#')[0];
+    $('#h-url').textContent = url;
+    drawQr(url + '#join');
     renderHost();
   });
   peer.on('connection', conn => {
@@ -623,6 +634,15 @@ function hostOpen(pw) {
       try { peer.destroy(); } catch {}
     } else if (msg) toast(msg);
   });
+}
+function drawQr(text) {
+  const box = $('#h-qr');
+  if (typeof qrcode === 'undefined') { box.hidden = true; return; } // library blocked: the written URL still works
+  const qr = qrcode(0, 'M'); qr.addData(text); qr.make();
+  const n = qr.getModuleCount(); let d = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
+  box.innerHTML = `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" aria-hidden="true"><path d="${d}" fill="#08161a"/></svg>`;
+  box.hidden = false;
 }
 function setConn(ok) { $('#h-conn').innerHTML = ok ? '<span class="dot"></span> Game open' : '<span class="dot" style="background:var(--berry);box-shadow:0 0 10px var(--berry)"></span> Reconnecting…'; }
 $('#h-mute').onclick = () => { Sound.on = !Sound.on; Sound.init(); $('#h-mute').textContent = Sound.on ? 'Sound on' : 'Sound off'; };
