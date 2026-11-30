@@ -510,6 +510,25 @@ const Sound = {
     g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
     o.connect(g); g.connect(this.out); o.start(t); o.stop(t + dur + .05);
   },
+  jingle() {
+    if (!this.ok()) return; const t0 = this.ctx.currentTime + .05, B = .26; // one beat
+    const N = { C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392, C5: 523.25 };
+    // Jingle Bells chorus (public domain), [note, beats]
+    const tune = [['E4',1],['E4',1],['E4',2],['E4',1],['E4',1],['E4',2],['E4',1],['G4',1],['C4',1.5],['D4',.5],['E4',4],
+                  ['F4',1],['F4',1],['F4',1.5],['F4',.5],['F4',1],['E4',1],['E4',1],['E4',.5],['E4',.5],['E4',1],['D4',1],['D4',1],['E4',1],['D4',2],['G4',2]];
+    let b = 0;
+    tune.forEach(([n, d]) => {
+      const t = t0 + b * B, f = N[n], len = d * B;
+      this.tone(f, t, len * .95 + .12, 'triangle', .13);
+      this.tone(f * 2, t, len * .6 + .08, 'sine', .04);
+      b += d;
+    });
+    // sleigh bells on every half beat, with a bright shimmer at the end
+    for (let i = 0; i < b * 2; i++) this.hit(t0 + i * B / 2, i % 2 ? .08 : .14, 7000, .06, 'highpass');
+    const end = t0 + b * B;
+    [N.C4, N.E4, N.G4, N.C5].forEach(f => this.tone(f, end, 1.4, 'triangle', .08));
+    this.hit(end, .25, 6500, 1.2, 'highpass');
+  },
   join() { if (!this.ok()) return; const t = this.ctx.currentTime; [784, 1047, 1319].forEach((f, i) => this.tone(f, t + i * .07, .35, 'triangle', .14)); },
   lock() { if (!this.ok()) return; const t = this.ctx.currentTime; this.tone(988, t, .18, 'square', .05); this.tone(1480, t + .06, .3, 'sine', .12); },
   pop() { if (!this.ok()) return; const t = this.ctx.currentTime; this.hit(t, .5, 140, .25, 'lowpass'); this.tone(523, t, .2, 'triangle', .12); },
@@ -614,6 +633,7 @@ function hostOpen(pw) {
   peer.on('open', () => {
     Hs.opened = true;
     showScreen('host'); showIn('.hscreen', 'h-lobby');
+    Sound.jingle();
     const url = location.href.split('#')[0];
     $('#h-url').textContent = url;
     drawQr(url + '#join');
