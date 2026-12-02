@@ -298,7 +298,7 @@ input[type=range].slider::-moz-range-thumb { width: 36px; height: 36px; border-r
         <h1>Santa Claude<span class="q">?</span></h1>
         <span class="year">2026</span>
       </div>
-      <p class="tag">Ten impossible questions. Every answer is a number. Nobody knows it, so get closest and take the point.</p>
+      <p class="tag">Impossible questions. Every answer is a number. Nobody knows it, so get closest and take the point.</p>
 
       <div id="home-choose" class="choices">
         <button class="btn big" id="go-host">Host on the big screen</button>
@@ -356,7 +356,7 @@ input[type=range].slider::-moz-range-thumb { width: 36px; height: 36px; border-r
         <p class="join-steps"><span class="scan">Scan to join</span>Or open <code id="h-url"></code> on your phone and tap <b>Join</b>. Then type your name and the game password.</p>
       </div>
       <div class="modes" role="radiogroup" aria-label="Game mode">
-        <button type="button" class="mode" role="radio" aria-checked="true" data-mode="classic"><b>Classic</b><span>Closest guess wins a point. Most points after 10 questions wins.</span></button>
+        <button type="button" class="mode" role="radio" aria-checked="true" data-mode="classic"><b>Classic</b><span>Closest guess wins a point. Most points at the end wins.</span></button>
         <button type="button" class="mode" role="radio" aria-checked="false" data-mode="gold"><b>Gold Rush</b><span>Everyone starts with 100 coins and bets on their own guess. Closest takes the pot. No coins left means you're out.</span></button>
       </div>
       <div class="cards" id="h-lobby-cards"></div>
@@ -498,24 +498,8 @@ input[type=range].slider::-moz-range-thumb { width: 36px; height: 36px; border-r
 const QUESTIONS = [
   { cat: 'Science', q: 'How many bones are there in the adult human body?', a: 206, unit: 'bones',
     fact: 'Babies are born with around 270 bones. Many fuse together as we grow, leaving 206 in an adult.' },
-  { cat: 'Nature', q: 'How tall is Hyperion, the world’s tallest known living tree, in metres?', a: 116, unit: 'metres',
-    fact: 'Hyperion, a coast redwood hidden in California’s Redwood National Park, stands about 115.9 m (380 ft) tall.' },
   { cat: 'Pop Music', q: 'In what year did Spotify launch?', a: 2008, kind: 'year',
     fact: 'Spotify opened to the public in Sweden in October 2008, with a mission to beat music piracy.' },
-  { cat: 'AI', q: 'In what year did Google DeepMind’s AlphaGo beat Go champion Lee Sedol?', a: 2016, kind: 'year',
-    fact: 'AlphaGo won the March 2016 match 4–1. Go was long thought too intuitive for computers to master.' },
-  { cat: 'Celebrities', q: 'How many shows did Taylor Swift play on her Eras Tour?', a: 149, unit: 'shows',
-    fact: '149 concerts across five continents between March 2023 and December 2024, the highest-grossing tour ever.' },
-  { cat: 'History', q: 'In what year did the Great Fire of London break out?', a: 1666, kind: 'year',
-    fact: 'It began in a baker’s shop on Pudding Lane in September 1666 and burned for four days.' },
-  { cat: 'Geography', q: 'Roughly how long is the River Nile, in kilometres?', a: 6650, unit: 'km',
-    fact: 'At about 6,650 km, the Nile flows through eleven countries on its way to the Mediterranean.' },
-  { cat: 'Industry', q: 'Approximately how many parts make up a Boeing 747?', a: 6000000, unit: 'parts', log: true,
-    fact: 'Boeing says a 747 is assembled from around six million parts, supplied by hundreds of companies.' },
-  { cat: 'Space', q: 'How many Earth days does it take Venus to rotate once on its axis?', a: 243, unit: 'Earth days',
-    fact: 'Venus spins so slowly that its day (243 Earth days) is longer than its year (225 Earth days).' },
-  { cat: 'Christmas', q: 'In what year did Norway first give London the Christmas tree that stands in Trafalgar Square?', a: 1947, kind: 'year',
-    fact: 'It is an annual thank-you for Britain’s support of Norway during the Second World War.' },
 ];
 
 const COLORS = ['#ff6b7f', '#f6c65b', '#8fd0ff', '#8ee28a', '#c79bff', '#ff9f5a', '#5eead4', '#f472b6', '#a3e635', '#60a5fa', '#fbbf24', '#e2e8f0'];
