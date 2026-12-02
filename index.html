@@ -39,6 +39,7 @@ body {
   overflow-x: hidden;
 }
 [hidden] { display: none !important; }
+body.winning #snow { z-index: 40; }
 #snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
 #vignette { position: fixed; inset: 0; pointer-events: none; z-index: 1; background: radial-gradient(ellipse at center, transparent 35%, rgba(0,0,0,.85)); opacity: 0; transition: opacity 1.2s ease; }
 body.tense #vignette { opacity: 1; }
@@ -301,6 +302,18 @@ input[type=range].slider::-moz-range-thumb { width: 36px; height: 36px; border-r
 .lockbar { position: sticky; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
 .betlock { display: inline-flex; align-items: center; gap: 8px; font: 700 1.1rem/1 var(--display); color: var(--gold); }
 
+.winfx { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; background: radial-gradient(circle at 50% 45%, #8a6320, #0d1c1b 75%); animation: winin .35s ease both; overflow: hidden; cursor: pointer; }
+.winfx[hidden] { display: none; }
+.winfx .rays { position: absolute; width: 190vmax; height: 190vmax; left: 50%; top: 45%; margin: -95vmax 0 0 -95vmax; background: repeating-conic-gradient(from 0deg, rgba(255,230,150,.28) 0 7deg, transparent 7deg 20deg); animation: spin 14s linear infinite; mask-image: radial-gradient(circle, #000 0, transparent 55%); -webkit-mask-image: radial-gradient(circle, #000 0, transparent 55%); }
+.winbox { position: relative; text-align: center; display: grid; gap: 10px; justify-items: center; padding: 0 20px; }
+.winbox .trophy { width: 34vmin; max-width: 190px; filter: drop-shadow(0 0 30px rgba(246,198,91,.8)); animation: trophy 1s cubic-bezier(.2,.9,.3,1.5) both, bob 1.6s ease-in-out 1s infinite; }
+.winbig { font: 900 clamp(2.4rem, 13vw, 4.5rem)/1 var(--display); color: #fff; text-shadow: 0 0 30px rgba(246,198,91,.9), 0 4px 0 rgba(0,0,0,.25); animation: bigpop .7s cubic-bezier(.2,.9,.3,1.6) .25s both; }
+.winsub { font: 800 clamp(1.1rem, 5vw, 1.6rem)/1.2 var(--display); color: var(--gold); animation: bigpop .6s cubic-bezier(.2,.9,.3,1.6) .5s both; }
+@keyframes winin { from { opacity: 0; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes trophy { from { transform: scale(0) rotate(-40deg); } }
+@keyframes bob { 50% { transform: translateY(-8px) scale(1.04); } }
+@keyframes bigpop { from { transform: scale(.2); opacity: 0; } }
 #toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 10; background: var(--berry); color: #fff; padding: 12px 18px; border-radius: 12px; font-weight: 700; max-width: calc(100% - 32px); display: flex; gap: 12px; align-items: center; }
 #toast .btn { padding: 8px 12px; font-size: .85rem; }
 
@@ -512,6 +525,14 @@ input[type=range].slider::-moz-range-thumb { width: 36px; height: 36px; border-r
 </main>
 
 <div id="toast" hidden></div>
+<div id="p-win" class="winfx" hidden aria-live="polite">
+  <div class="rays"></div>
+  <div class="winbox">
+    <svg viewBox="0 0 64 64" class="trophy" aria-hidden="true"><path d="M18 8h28v14c0 9-6 16-14 16S18 31 18 22z" fill="#f6c65b"/><path d="M18 12H8c0 10 4 16 12 18M46 12h10c0 10-4 16-12 18" fill="none" stroke="#f6c65b" stroke-width="4" stroke-linecap="round"/><rect x="29" y="38" width="6" height="10" fill="#e0a93a"/><rect x="20" y="48" width="24" height="8" rx="3" fill="#f6c65b"/></svg>
+    <div class="winbig" id="p-win-big">You got it!</div>
+    <div class="winsub" id="p-win-sub"></div>
+  </div>
+</div>
 
 <script src="questions.js"></script>
 <script>
@@ -629,6 +650,14 @@ const Sound = {
     f.type = type; f.frequency.value = freq; f.Q.value = 1.2;
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
     s.connect(f); f.connect(g); g.connect(this.out); s.start(t, Math.random()); s.stop(t + dur + .05);
+  },
+  win() {
+    if (!this.ok()) return; const t = this.ctx.currentTime;
+    // rising sparkle arpeggio, then a big major chord and shimmering bells
+    [523, 659, 784, 1047, 1319, 1568, 2093].forEach((f, i) => this.tone(f, t + i * .07, .4, 'triangle', .13));
+    [[523, 659, 784, 1047], [659, 784, 1047, 1319]].forEach((ch, k) => ch.forEach(f => this.tone(f, t + .55 + k * .35, k ? 1.8 : .35, 'triangle', .1)));
+    for (let i = 0; i < 14; i++) this.tone(2093 + Math.random() * 1500, t + .9 + i * .09, .25, 'sine', .05);
+    this.hit(t + .55, .25, 6500, 1.2, 'highpass');
   },
   tone(freq, t, dur, type = 'sine', vol = .2) {
     const o = this.ctx.createOscillator(), g = this.ctx.createGain();
@@ -1144,6 +1173,7 @@ tabStore.set('pid', Ps.pid);
 
 function playerJoin(name, pw) {
   if (typeof Peer === 'undefined') return;
+  Sound.init();
   Ps.name = name; Ps.pw = pw; Ps.joined = false;
   $('#join-err').textContent = '';
   showScreen('player'); showIn('.pscreen', 'p-connecting');
@@ -1188,6 +1218,7 @@ function plistHtml(st, withScores, ranked) {
   return st.map((s, i) => { if (s.score !== last) { rank = i + 1; last = s.score; } return `<li style="--pc:${s.color}${s.out ? ';opacity:.45' : ''}">${ranked ? `<span class="rk">${rank}</span>` : ''}<span class="nm">${esc(s.name)}${s.out ? ' (out)' : ''}</span>${withScores ? `<span class="s">${gold ? coinSvg + ' ' : ''}${s.score}</span>` : ''}</li>`; }).join('');
 }
 function renderPlayer(v) {
+  if (v.phase !== 'result') hideWin();
   Ps.mode = v.mode; Ps.coins = v.score; Ps.out = v.out;
   const gold = v.mode === 'gold';
   $('#p-score').innerHTML = gold ? `${coinSvg}&nbsp;${v.score}` : `${v.score} pt${v.score === 1 ? '' : 's'}`;
@@ -1229,7 +1260,10 @@ function renderPlayer(v) {
     $('#p-res-ans').textContent = v.answerText; $('#p-res-you').textContent = v.yourGuessText;
     $('#p-res-bet-box').hidden = $('#p-res-coins-box').hidden = !gold;
     $('#p-res-bet').innerHTML = `${coinSvg} ${v.bet || 0}`; $('#p-res-coins').innerHTML = `${coinSvg} ${v.score}`;
-    if (v.youWon) { Snow.burst('#f6c65b', 80); try { navigator.vibrate && navigator.vibrate([60, 40, 120]); } catch {} }
+    if (v.youWon) {
+      Snow.burst('#f6c65b', 80); try { navigator.vibrate && navigator.vibrate([60, 40, 120, 40, 200]); } catch {}
+      showWin(v, gold);
+    }
     else if (gold && v.bet) { try { navigator.vibrate && navigator.vibrate(220); } catch {} }
   }
   else if (v.phase === 'final') {
@@ -1253,7 +1287,19 @@ $('#p-question').onsubmit = e => {
   if (Ps.mode === 'gold') { Ps.pending = v; $('#p-guess').blur(); betOpen(); return; }   // step 2: place a bet
   sendGuess(v);
 };
+let winTimer = null;
+function showWin(v, gold) {
+  const w = $('#p-win');
+  $('#p-win-big').textContent = v.winners.length > 1 ? 'Shared win!' : 'You got it!';
+  $('#p-win-sub').innerHTML = gold && v.delta > 0 ? `${coinSvg} +${v.delta} coins` : v.offBy === 'Bullseye!' ? 'Bullseye!' : 'Closest guess';
+  w.hidden = false; document.body.classList.add('winning'); Sound.win();
+  [0, 450, 900].forEach(d => setTimeout(() => Snow.burst(['#f6c65b', '#ff6b7f', '#8fd0ff'][d / 450], 70), d));
+  clearTimeout(winTimer); winTimer = setTimeout(hideWin, 4200);
+}
+function hideWin() { $('#p-win').hidden = true; document.body.classList.remove('winning'); clearTimeout(winTimer); }
+$('#p-win').onclick = hideWin;
 function sendGuess(v, bet) {
+  Sound.init();
   try { Ps.conn.send({ t: 'guess', qi: Ps.qi, value: v, bet }); } catch { toast('That guess could not be sent. Try again.'); return false; }
   $('#p-lock').disabled = true;
   showIn('.pscreen', 'p-locked'); $('#p-locked-val').textContent = fmtU(v, { kind: Ps.kind, unit: Ps.unit });
