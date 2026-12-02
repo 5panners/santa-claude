@@ -132,6 +132,11 @@ input:focus { border-color: var(--gold); outline: none; }
 .cards.rows .card.won::after { top: 50%; right: 14px; transform: translateY(-50%) rotate(6deg); font-size: 1.1rem; padding: 4px 10px; animation: none; }
 .cards.rows .card.won .card-note { padding-right: 70px; }
 @media (max-width: 700px) { .cards.rows .card { grid-template-columns: 1fr 1fr; gap: 4px 12px; } .cards.rows .card-note { grid-column: 1 / -1; text-align: left; } }
+.card.lo { border-color: #8fd0ff; box-shadow: 0 0 0 3px rgba(143,208,255,.22), 0 0 28px rgba(143,208,255,.3); }
+.card.hi { border-color: #ff6b7f; box-shadow: 0 0 0 3px rgba(255,107,127,.22), 0 0 28px rgba(255,107,127,.3); }
+.card.won.lo, .card.won.hi { border-color: var(--gold); }
+.hl { flex: none; font: 800 .7rem/1 var(--display); letter-spacing: .1em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; color: #10201f; }
+.hl.lo { background: #8fd0ff; } .hl.hi { background: #ff6b7f; }
 .pin.alt b { top: -36px; }
 .podium.dense { gap: 6px; }
 .podium.dense .prow { padding: 8px 16px; grid-template-columns: 2.4rem 1fr auto; }
@@ -892,6 +897,11 @@ function cardHtml(p, mode) {
   let body = '', note = '', cls = ['card'], gain = '+1';
   if (!p.online) cls.push('offline');
   const shown = p.shown ?? pts(p);
+  let tag = '';
+  if (p.revealed && p.guess != null && mode !== 'lobby') {
+    const gs = Hs.players.filter(x => x.guess != null).map(x => x.guess), lo = Math.min(...gs), hi = Math.max(...gs);
+    if (lo !== hi) { if (p.guess === lo) { cls.push('lo'); tag = '<span class="hl lo">Lowest</span>'; } else if (p.guess === hi) { cls.push('hi'); tag = '<span class="hl hi">Highest</span>'; } }
+  }
   if (mode === 'lobby') {
     body = `<span class="muted">${p.online ? 'Ready' : 'Disconnected'}</span>`;
   } else if (gold && p.out && p.guess == null) {
@@ -910,7 +920,7 @@ function cardHtml(p, mode) {
   }
   return `<div class="${cls.join(' ')}" style="--pc:${p.color}" data-pid="${esc(p.pid)}" data-gain="${esc(gain)}">
     <div class="card-name"><span class="nm">${esc(p.name)}</span><span class="score">${gold ? coinSvg : ''}<b class="num">${shown}</b></span></div>
-    <div class="card-body">${body}</div>
+    <div class="card-body">${body}${tag}</div>
     <div class="card-note">${note}</div></div>`;
 }
 function sizeCls(n) { return n > 8 ? 'n-big' : n > 4 ? 'n-mid' : ''; }
@@ -998,6 +1008,8 @@ function buildLine(q, vals) {
   const pos = v => { const x = q.log ? Math.log10(Math.max(v, 1e-9)) : v; return Math.min(100, Math.max(0, (x - lo) / (hi - lo) * 100)); };
   const inv = x => q.log ? Math.pow(10, x) : x;
   const el = $('#h-line');
+  /* the range indicator is no longer shown; only the scale is used by the build-up */
+  return { pos, lo, hi, inv };
   el.innerHTML = `<div class="axis"></div><span class="end l">${esc(fmt(inv(lo), q))}</span><span class="end r">${esc(fmt(inv(hi), q))}</span>${q.log ? '<span class="scale">Log scale</span>' : ''}`;
   el.hidden = false;
   return { pos, lo, hi, inv };
@@ -1028,7 +1040,6 @@ async function runReveal() {
   for (const p of guessers) {
     p.revealed = true; renderHost();
     document.querySelector(`#h-cards .card[data-pid="${CSS.escape(p.pid)}"]`)?.classList.add('flip');
-    addPin(line.pos(p.guess), p.color, p.name);
     Sound.pop();
     await sleep(1000);
   }
@@ -1061,7 +1072,6 @@ async function runReveal() {
   num.textContent = fmtU(q.a, q);
   $('#h-status').hidden = true;
   if (q.a >= 1e9) { $('#h-sci').textContent = sci(q.a); $('#h-sci').hidden = false; }
-  addPin(line.pos(q.a), 'var(--gold)', 'Answer', true);
   Sound.reveal();
 
   let best = Infinity;
