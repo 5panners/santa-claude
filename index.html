@@ -91,7 +91,7 @@ input:focus { border-color: var(--gold); outline: none; }
 .row > .btn { flex: 1; }
 
 /* ---------- Host ---------- */
-.hostbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+.hostbar { display: flex; align-items: center; justify-content: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
 .brand { font: 900 1.1rem/1 var(--display); }
 .brand span { color: var(--gold); }
 .cw, .brand span.cw { color: #d97757; }
@@ -208,7 +208,7 @@ input:focus { border-color: var(--gold); outline: none; }
 .pin.answer b { top: 58px; color: var(--gold); font-weight: 700; font-size: .85rem; background: var(--night); padding: 0 6px; border-radius: 4px; z-index: 3; }
 @keyframes drop { from { transform: translateY(-30px); opacity: 0; } to { transform: none; opacity: 1; } }
 
-.controls { display: flex; justify-content: flex-end; gap: 12px; flex-wrap: wrap; min-height: 58px; }
+.controls { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; min-height: 58px; }
 
 #h-final { flex: 1; display: grid; gap: 28px; align-content: center; justify-items: center; text-align: center; }
 #h-final h1 { font-size: clamp(2rem, 5vw, 3.8rem); }
@@ -366,7 +366,6 @@ input[type=range].slider::-moz-range-thumb { width: 36px; height: 36px; border-r
       <div class="row">
         <span class="chip" id="h-mode-chip" hidden></span>
         <span class="chip" id="h-conn"><span class="dot"></span> Game open</span>
-        <button class="chip" id="h-mute" type="button">Sound on</button>
       </div>
     </div>
 
@@ -823,7 +822,6 @@ function drawQr(text) {
   box.hidden = false;
 }
 function setConn(ok) { $('#h-conn').innerHTML = ok ? '<span class="dot"></span> Game open' : '<span class="dot" style="background:var(--berry);box-shadow:0 0 10px var(--berry)"></span> Reconnecting…'; }
-$('#h-mute').onclick = () => { Sound.on = !Sound.on; Sound.init(); $('#h-mute').textContent = Sound.on ? 'Sound on' : 'Sound off'; };
 
 function hostData(conn, d) {
   if (!d || typeof d !== 'object') return;
