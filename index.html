@@ -92,6 +92,8 @@ input:focus { border-color: var(--gold); outline: none; }
 
 /* ---------- Host ---------- */
 .hostbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+.cl { display: inline-block; width: .95em; height: .95em; vertical-align: -.1em; margin: 0 .02em; }
+.cl svg { display: block; width: 100%; height: 100%; }
 .brand { font: 900 1.1rem/1 var(--display); }
 .brand span { color: var(--gold); }
 .chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: rgba(0,0,0,.3); border: 1px solid var(--line); font-weight: 700; font-size: .9rem; }
@@ -295,7 +297,7 @@ input[type=range].slider::-moz-range-thumb { width: 36px; height: 36px; border-r
     <div>
       <div class="logo">
         <span class="eyebrow">A Christmas numbers quiz</span>
-        <h1>Santa Claude<span class="q">?</span></h1>
+        <h1>Santa Cl<i class="cl" role="img" aria-label="a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12L12.00 2.40M12 12L14.83 5.16M12 12L18.51 5.49M12 12L18.28 9.40M12 12L21.80 12.00M12 12L18.65 14.76M12 12L18.65 18.65M12 12L14.68 18.47M12 12L12.00 21.60M12 12L9.17 18.84M12 12L5.64 18.36M12 12L5.35 14.76M12 12L2.20 12.00M12 12L5.63 9.36M12 12L5.42 5.42M12 12L9.21 5.26" fill="none" stroke="#d97757" stroke-width="3.2" stroke-linecap="round"/></svg></i>ude<span class="q">?</span></h1>
         <span class="year">2026</span>
       </div>
       <p class="tag">Impossible questions. Every answer is a number. Nobody knows it, so get closest and take the point.</p>
@@ -338,7 +340,7 @@ input[type=range].slider::-moz-range-thumb { width: 36px; height: 36px; border-r
   <!-- ================= HOST ================= -->
   <section id="host" class="screen" hidden>
     <div class="hostbar">
-      <div class="brand">Santa Claude <span>2026</span></div>
+      <div class="brand">Santa Cl<i class="cl" role="img" aria-label="a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12L12.00 2.40M12 12L14.83 5.16M12 12L18.51 5.49M12 12L18.28 9.40M12 12L21.80 12.00M12 12L18.65 14.76M12 12L18.65 18.65M12 12L14.68 18.47M12 12L12.00 21.60M12 12L9.17 18.84M12 12L5.64 18.36M12 12L5.35 14.76M12 12L2.20 12.00M12 12L5.63 9.36M12 12L5.42 5.42M12 12L9.21 5.26" fill="none" stroke="#d97757" stroke-width="3.2" stroke-linecap="round"/></svg></i>ude <span>2026</span></div>
       <div class="row">
         <span class="chip" id="h-mode-chip" hidden></span>
         <span class="chip" id="h-conn"><span class="dot"></span> Game open</span>
