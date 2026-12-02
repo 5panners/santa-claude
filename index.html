@@ -346,6 +346,10 @@ input[type=range].slider::-moz-range-thumb { width: 36px; height: 36px; border-r
     </div>
 
     <div id="h-game" class="hscreen" hidden>
+      <div class="controls">
+        <button class="btn ghost" id="h-revealnow" hidden>Reveal now</button>
+        <button class="btn big" id="h-next" hidden>Next question</button>
+      </div>
       <div>
         <div class="qmeta"><span class="cat" id="h-cat"></span><span class="qnum" id="h-qnum"></span></div>
         <h2 id="h-qtext" style="margin-top:14px"></h2>
@@ -360,10 +364,6 @@ input[type=range].slider::-moz-range-thumb { width: 36px; height: 36px; border-r
         <div id="h-fact" hidden></div>
       </div>
       <div class="cards" id="h-cards"></div>
-      <div class="controls">
-        <button class="btn ghost" id="h-revealnow" hidden>Reveal now</button>
-        <button class="btn big" id="h-next" hidden>Next question</button>
-      </div>
     </div>
 
     <div id="h-final" class="hscreen" hidden>
