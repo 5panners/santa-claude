@@ -220,6 +220,9 @@ input:focus { border-color: var(--gold); outline: none; }
 .fact .v { font: 700 1.05rem/1.2 var(--display); overflow-wrap: anywhere; }
 .plist { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; width: 100%; }
 .plist li { --pc: var(--muted); display: flex; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 12px; background: rgba(0,0,0,.28); border-left: 6px solid var(--pc); font-weight: 700; }
+.plist li .rk { flex: none; width: 1.8em; font-family: var(--display); font-weight: 900; color: var(--muted); }
+.plist li .nm { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.plist li:first-child .rk { color: var(--gold); }
 .plist li .s { font-family: var(--display); font-variant-numeric: tabular-nums; }
 
 /* ---------- Gold Rush (betting mode) ---------- */
@@ -1163,9 +1166,10 @@ function playerData(d) {
   if (d.t === 'notice') { toast(d.msg); return; }
   if (d.t === 'view') renderPlayer(d);
 }
-function plistHtml(st, withScores) {
+function plistHtml(st, withScores, ranked) {
   const gold = Ps.mode === 'gold';
-  return st.map(s => `<li style="--pc:${s.color}${s.out ? ';opacity:.45' : ''}"><span>${esc(s.name)}${s.out ? ' (out)' : ''}</span>${withScores ? `<span class="s">${gold ? coinSvg + ' ' : ''}${s.score}</span>` : ''}</li>`).join('');
+  let rank = 0, last = null;
+  return st.map((s, i) => { if (s.score !== last) { rank = i + 1; last = s.score; } return `<li style="--pc:${s.color}${s.out ? ';opacity:.45' : ''}">${ranked ? `<span class="rk">${rank}</span>` : ''}<span class="nm">${esc(s.name)}${s.out ? ' (out)' : ''}</span>${withScores ? `<span class="s">${gold ? coinSvg + ' ' : ''}${s.score}</span>` : ''}</li>`; }).join('');
 }
 function renderPlayer(v) {
   Ps.mode = v.mode; Ps.coins = v.score; Ps.out = v.out;
@@ -1217,7 +1221,7 @@ function renderPlayer(v) {
     const st = [...v.standings].sort((a, b) => b.score - a.score);
     const top = st[0] ? st[0].score : 0;
     $('#p-final-title').textContent = top > 0 && v.score === top ? 'You win Santa Claude 2026!' : 'Thanks for playing!';
-    $('#p-final-list').innerHTML = plistHtml(st, true);
+    $('#p-final-list').innerHTML = plistHtml(st, true, true);
   }
 }
 $('#p-guess').addEventListener('input', () => {
