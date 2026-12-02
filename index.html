@@ -107,7 +107,22 @@ input:focus { border-color: var(--gold); outline: none; }
 .join-steps code { color: var(--frost); background: rgba(0,0,0,.35); padding: 2px 8px; border-radius: 6px; word-break: break-all; }
 
 .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-@media (max-width: 900px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cards.n-mid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.cards.n-big { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.cards.n-mid .card, .cards.n-big .card { min-height: 0; padding: 12px 12px 10px; border-radius: 16px; gap: 4px; }
+.cards.n-mid .card-name { font-size: 1rem; } .cards.n-big .card-name { font-size: .9rem; gap: 6px; }
+.cards.n-big .score { font-size: .8rem; padding: 4px 8px; }
+.cards.n-big .card-body { font-size: .9rem; } .cards.n-big .card-body .val { font-size: clamp(.9rem, 1.4vw, 1.2rem); }
+.cards.n-big .card-note { font-size: .75rem; }
+.cards.n-big .lock svg { width: 16px; height: 16px; }
+.cards.n-big .card.won { transform: translateY(-4px) scale(1.03); }
+.cards.n-big .card.won::after { font-size: 1rem; padding: 5px 8px; top: -12px; right: -6px; }
+@media (max-width: 1100px) { .cards.n-big { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .cards, .cards.n-mid, .cards.n-big { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pin.alt b { top: -36px; }
+.podium.dense { gap: 6px; }
+.podium.dense .prow { padding: 8px 16px; grid-template-columns: 2.4rem 1fr auto; }
+.podium.dense .prow .rank { font-size: 1.2rem; } .podium.dense .prow .pn { font-size: 1.1rem; } .podium.dense .prow .ps { font-size: 1.3rem; }
 .card {
   --pc: var(--muted);
   position: relative; border-radius: 20px; padding: 18px 18px 16px;
@@ -156,7 +171,7 @@ input:focus { border-color: var(--gold); outline: none; }
 #h-fact { max-width: 52rem; color: var(--muted); font-size: 1.05rem; }
 
 /* number line */
-#h-line { position: relative; height: 86px; margin: 0 24px; }
+#h-line { position: relative; height: 86px; margin: 22px 24px 0; }
 #h-line .axis { position: absolute; left: 0; right: 0; top: 50px; height: 4px; border-radius: 2px; background: var(--line); }
 #h-line .end { position: absolute; top: 62px; font-size: .8rem; color: var(--muted); }
 #h-line .end.r { right: 0; } #h-line .end.l { left: 0; }
@@ -289,7 +304,7 @@ input[type=range].slider::-moz-range-thumb { width: 36px; height: 36px; border-r
 
       <form id="host-form" class="panel" hidden autocomplete="off">
         <h2>Host a game</h2>
-        <p class="muted" style="margin:0">Pick a password and tell it to your 1–4 players. This screen becomes the quiz board.</p>
+        <p class="muted" style="margin:0">Pick a password and tell it to your up to 12 players. This screen becomes the quiz board.</p>
         <label for="host-pw">Game password
           <input type="text" id="host-pw" maxlength="40" placeholder="e.g. mince-pie-42" required>
         </label>
@@ -500,8 +515,8 @@ const QUESTIONS = [
     fact: '12 partridges, 22 turtle doves, 30 French hens… 364 gifts in all: one for every day of the year bar one.' },
 ];
 
-const COLORS = ['#ff6b7f', '#f6c65b', '#8fd0ff', '#8ee28a'];
-const MAX_PLAYERS = 4;
+const COLORS = ['#ff6b7f', '#f6c65b', '#8fd0ff', '#8ee28a', '#c79bff', '#ff9f5a', '#5eead4', '#f472b6', '#a3e635', '#60a5fa', '#fbbf24', '#e2e8f0'];
+const MAX_PLAYERS = 12;
 const START_COINS = 100;
 const coinSvg = '<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#f6c65b" stroke="#a97c1c" stroke-width="1.6"/><circle cx="12" cy="12" r="7" fill="none" stroke="#a97c1c" stroke-width="1.6"/></svg>';
 const signed = n => n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '±0';
@@ -879,14 +894,18 @@ function cardHtml(p, mode) {
     <div class="card-body">${body}</div>
     <div class="card-note">${note}</div></div>`;
 }
+function sizeCls(n) { return n > 8 ? 'n-big' : n > 4 ? 'n-mid' : ''; }
 function renderHost() {
   if (Hs.phase === 'lobby') {
-    const slots = []; for (let i = 0; i < MAX_PLAYERS; i++) slots.push(cardHtml(Hs.players[i], 'lobby'));
+    const np = Hs.players.length, nslots = Math.min(MAX_PLAYERS, Math.max(4, np + 1)), slots = [];
+    for (let i = 0; i < nslots; i++) slots.push(cardHtml(Hs.players[i], 'lobby'));
+    $('#h-lobby-cards').className = 'cards ' + sizeCls(nslots);
     $('#h-lobby-cards').innerHTML = slots.join('');
     $('#h-start').disabled = !Hs.players.some(p => p.online);
     return;
   }
   if (Hs.phase === 'question' || Hs.phase === 'reveal' || Hs.phase === 'result') {
+    $('#h-cards').className = 'cards ' + sizeCls(Hs.players.length);
     $('#h-cards').innerHTML = Hs.players.map(p => cardHtml(p, 'game')).join('');
     if (Hs.phase === 'question') {
       const n = Hs.players.filter(p => p.guess != null).length, live = Hs.players.filter(p => p.guess != null || (p.online && !(isGold() && p.out))).length;
@@ -964,7 +983,7 @@ function buildLine(q, vals) {
 }
 function addPin(left, color, label, answer) {
   const pin = document.createElement('div');
-  pin.className = 'pin' + (answer ? ' answer' : '');
+  pin.className = 'pin' + (answer ? ' answer' : '') + (!answer && $('#h-line').querySelectorAll('.pin:not(.answer)').length % 2 ? ' alt' : '');
   pin.style.left = left + '%'; pin.style.setProperty('--pc', color);
   pin.innerHTML = `<i></i><b>${esc(label)}</b>`;
   $('#h-line').append(pin);
@@ -1072,6 +1091,7 @@ function showFinal() {
   $('#h-champ').textContent = !champs.length ? (gold ? 'Everyone went broke. Santa keeps the gold.' : 'Nobody scored. Santa is disappointed.')
     : champs.length === 1 ? `${champs[0].name} is the Santa Claude Champion 2026!` : `${champs.map(p => p.name).join(' & ')} share the crown!`;
   let rank = 0, last = null;
+  $('#h-podium').classList.toggle('dense', sorted.length > 6);
   $('#h-podium').innerHTML = sorted.map((p, i) => {
     if (pts(p) !== last) { rank = i + 1; last = pts(p); }
     return `<div class="prow ${pts(p) === top && top > 0 ? 'first' : ''}" style="--pc:${p.color};animation-delay:${(sorted.length - i) * .35}s">
