@@ -602,7 +602,7 @@ function offBy(g, q) {
 const Sound = {
   ctx: null, out: null, on: true, _noise: null,
   init() {
-    if (!this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); this.out = this.ctx.createGain(); this.out.gain.value = .7; this.out.connect(this.ctx.destination); } catch { return; } }
+    if (!this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); this.out = this.ctx.createGain(); this.out.gain.value = 1.5; const lim = this.ctx.createDynamicsCompressor(); lim.threshold.value = -10; lim.ratio.value = 12; this.out.connect(lim); lim.connect(this.ctx.destination); } catch { return; } }
     if (this.ctx.state === 'suspended') this.ctx.resume();
   },
   ok() { return this.on && this.ctx; },
