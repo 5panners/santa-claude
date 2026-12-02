@@ -210,6 +210,8 @@ input:focus { border-color: var(--gold); outline: none; }
 @keyframes drop { from { transform: translateY(-30px); opacity: 0; } to { transform: none; opacity: 1; } }
 
 .controls { display: flex; justify-content: flex-end; gap: 12px; flex-wrap: wrap; min-height: 58px; }
+.controls .btn.big { font-size: 1rem; padding: 10px 22px; border-radius: 12px; }
+@media (max-width: 700px) { .controls { flex-wrap: nowrap; min-height: 40px; gap: 8px; } .controls .btn.big { font-size: .9rem; padding: 8px 16px; white-space: nowrap; } #h-game.dense .controls { min-height: 40px; } }
 
 #h-final { flex: 1; display: grid; gap: 28px; align-content: center; justify-items: center; text-align: center; }
 #h-final h1 { font-size: clamp(2rem, 5vw, 3.8rem); }
