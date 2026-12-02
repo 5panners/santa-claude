@@ -94,6 +94,7 @@ input:focus { border-color: var(--gold); outline: none; }
 .hostbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
 .brand { font: 900 1.1rem/1 var(--display); }
 .brand span { color: var(--gold); }
+.cw, .brand span.cw { color: #d97757; }
 .chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: rgba(0,0,0,.3); border: 1px solid var(--line); font-weight: 700; font-size: .9rem; }
 .chip .dot { width: 8px; height: 8px; border-radius: 50%; background: #64e08a; box-shadow: 0 0 10px #64e08a; }
 
@@ -295,7 +296,7 @@ input[type=range].slider::-moz-range-thumb { width: 36px; height: 36px; border-r
     <div>
       <div class="logo">
         <span class="eyebrow">A Christmas numbers quiz</span>
-        <h1>Santa Claude<span class="q">?</span></h1>
+        <h1>Santa <span class="cw">Claude</span><span class="q">?</span></h1>
         <span class="year">2026</span>
       </div>
       <p class="tag">Impossible questions. Every answer is a number. Nobody knows it, so get closest and take the point.</p>
@@ -338,7 +339,7 @@ input[type=range].slider::-moz-range-thumb { width: 36px; height: 36px; border-r
   <!-- ================= HOST ================= -->
   <section id="host" class="screen" hidden>
     <div class="hostbar">
-      <div class="brand">Santa Claude <span>2026</span></div>
+      <div class="brand">Santa <span class="cw">Claude</span> <span>2026</span></div>
       <div class="row">
         <span class="chip" id="h-mode-chip" hidden></span>
         <span class="chip" id="h-conn"><span class="dot"></span> Game open</span>
