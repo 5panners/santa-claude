@@ -898,7 +898,7 @@ function cardHtml(p, mode) {
   let tag = '';
   if (p.revealed && p.guess != null && mode !== 'lobby') {
     const gs = Hs.players.filter(x => x.guess != null).map(x => x.guess), lo = Math.min(...gs), hi = Math.max(...gs);
-    if (lo !== hi) { if (p.guess === lo) { cls.push('lo'); tag = '<span class="hl lo">Lowest</span>'; } else if (p.guess === hi) { cls.push('hi'); tag = '<span class="hl hi">Highest</span>'; } }
+    if (lo !== hi) { if (p.guess === lo) { cls.push('lo'); tag = '<span class="hl lo">Lowest</span>'; } else if (p.guess === hi) { cls.push('hi'); tag = '<span class="hl hi">High</span>'; } }
   }
   if (mode === 'lobby') {
     body = `<span class="muted">${p.online ? 'Ready' : 'Disconnected'}</span>`;
