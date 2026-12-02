@@ -120,6 +120,18 @@ input:focus { border-color: var(--gold); outline: none; }
 .cards.n-big .card.won::after { font-size: 1rem; padding: 5px 8px; top: -12px; right: -6px; }
 @media (max-width: 1100px) { .cards.n-big { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 900px) { .cards, .cards.n-mid, .cards.n-big { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* in-game answer list: one slim full-width row per player so 12 fit down the screen */
+.cards.rows { grid-template-columns: 1fr; gap: 6px; }
+.cards.rows .card { min-height: 0; padding: 4px 16px; border-radius: 12px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr) minmax(0, 1.3fr); grid-template-rows: auto; align-items: center; gap: 16px; }
+.cards.rows .card-name { font-size: 1.15rem; }
+.cards.rows .score { font-size: .95rem; padding: 4px 12px; }
+.cards.rows .card-body { flex-direction: row; align-items: center; gap: 16px; font-size: 1rem; }
+.cards.rows .card-body .val { font-size: clamp(1.1rem, 1.9vw, 1.5rem); }
+.cards.rows .card-note { font-size: .95rem; min-height: 0; text-align: right; }
+.cards.rows .card.won { transform: scale(1.015); }
+.cards.rows .card.won::after { top: 50%; right: 14px; transform: translateY(-50%) rotate(6deg); font-size: 1.1rem; padding: 4px 10px; animation: none; }
+.cards.rows .card.won .card-note { padding-right: 70px; }
+@media (max-width: 700px) { .cards.rows .card { grid-template-columns: 1fr 1fr; gap: 4px 12px; } .cards.rows .card-note { grid-column: 1 / -1; text-align: left; } }
 .pin.alt b { top: -36px; }
 .podium.dense { gap: 6px; }
 .podium.dense .prow { padding: 8px 16px; grid-template-columns: 2.4rem 1fr auto; }
@@ -153,14 +165,20 @@ input:focus { border-color: var(--gold); outline: none; }
 .card.lost { opacity: .6; }
 @keyframes pop { from { transform: scale(0) rotate(-30deg); } to { transform: scale(1) rotate(8deg); } }
 
-#h-game { flex: 1; display: grid; grid-template-rows: auto auto 1fr auto auto; gap: 22px; }
+#h-game { flex: 1; display: grid; grid-template-rows: auto auto auto 1fr auto; gap: 22px; }
+/* many players: tighten the header so every row of answers fits on one screen */
+#h-game.dense { gap: 10px; }
+#h-game.dense .controls { min-height: 48px; }
+#h-game.dense #h-qtext { font-size: clamp(1.3rem, 2.4vw, 2.1rem); margin-top: 8px !important; max-width: 60ch; }
+#h-game.dense #h-stage { min-height: 70px; }
+#h-game.dense #h-number { font-size: clamp(2rem, 5vw, 4rem); }
 .qmeta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .qnum { font: 700 .95rem/1 var(--display); color: var(--muted); font-variant-numeric: tabular-nums; }
 .cat { font: 700 .8rem/1 var(--display); letter-spacing: .12em; text-transform: uppercase; padding: 8px 12px; border-radius: 8px; background: var(--berry); color: #fff; }
 #h-qtext { font-size: clamp(1.6rem, 3.6vw, 3.1rem); line-height: 1.15; max-width: 30ch; }
 .unit-hint { color: var(--muted); font-size: 1.1rem; margin-top: 10px; }
 
-#h-stage { display: grid; place-items: center; align-content: center; text-align: center; gap: 8px; min-height: 220px; }
+#h-stage { display: grid; place-items: center; align-content: center; text-align: center; gap: 8px; min-height: 120px; }
 #h-status { font: 700 clamp(1.1rem, 2vw, 1.5rem)/1.2 var(--display); color: var(--muted); }
 #h-number { font: 900 clamp(2.6rem, 8vw, 6.4rem)/1 var(--display); color: var(--gold); font-variant-numeric: tabular-nums; text-shadow: 0 0 40px rgba(246,198,91,.35); overflow-wrap: anywhere; }
 #h-number.scramble { color: var(--frost); opacity: .8; filter: blur(.5px); animation: beat .55s infinite; text-shadow: none; }
@@ -906,7 +924,7 @@ function renderHost() {
     return;
   }
   if (Hs.phase === 'question' || Hs.phase === 'reveal' || Hs.phase === 'result') {
-    $('#h-cards').className = 'cards ' + sizeCls(Hs.players.length);
+    $('#h-cards').className = 'cards rows';
     $('#h-cards').innerHTML = Hs.players.map(p => cardHtml(p, 'game')).join('');
     if (Hs.phase === 'question') {
       const n = Hs.players.filter(p => p.guess != null).length, live = Hs.players.filter(p => p.guess != null || (p.online && !(isGold() && p.out))).length;
@@ -923,6 +941,7 @@ function startQuestion(i) {
   Sound.chime();
   const q = QUESTIONS[i];
   showIn('.hscreen', 'h-game');
+  $('#h-game').classList.toggle('dense', Hs.players.length > 6);
   $('#h-cat').textContent = q.cat;
   $('#h-qnum').textContent = `Question ${i + 1} of ${QUESTIONS.length}`;
   $('#h-qtext').textContent = q.q;
