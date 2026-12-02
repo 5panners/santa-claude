@@ -493,26 +493,26 @@ input[type=range].slider::-moz-range-thumb { width: 36px; height: 36px; border-r
    times off you are (fair for huge numbers); otherwise by plain distance.
    ===================================================================== */
 const QUESTIONS = [
-  { cat: 'Science', q: 'Approximately how many atoms are there in a single grain of sand?', a: 4.3e19, unit: 'atoms', log: true,
-    fact: 'A typical grain of sand holds roughly 43 quintillion atoms, mostly silicon and oxygen.' },
-  { cat: 'Nature', q: 'What is the fastest recorded diving speed of a peregrine falcon, in km/h?', a: 389, unit: 'km/h',
-    fact: 'A peregrine was clocked at 389 km/h (242 mph) in a hunting stoop, making it the fastest animal on Earth.' },
-  { cat: 'Pop Music', q: 'In what year did Mariah Carey’s “All I Want for Christmas Is You” first reach No. 1 on the US Billboard Hot 100?', a: 2019, kind: 'year',
-    fact: 'Released in 1994, it took 25 years to finally top the Hot 100, in December 2019.' },
-  { cat: 'AI', q: 'In what year did IBM’s Deep Blue beat world chess champion Garry Kasparov in a match?', a: 1997, kind: 'year',
-    fact: 'Kasparov won their first match in 1996. Deep Blue won the 1997 rematch 3½–2½.' },
-  { cat: 'Celebrities', q: 'How many Grammy Awards had Beyoncé won after the February 2025 ceremony?', a: 35, unit: 'Grammys',
-    fact: 'Cowboy Carter took her to 35 wins, the most of any artist in Grammy history.' },
-  { cat: 'History', q: 'In what year was the first commercial Christmas card printed?', a: 1843, kind: 'year',
-    fact: 'Sir Henry Cole commissioned it in London in 1843. About 1,000 were printed and sold for a shilling each.' },
-  { cat: 'Geography', q: 'Santa’s commute: roughly how far is it from London to the North Pole, in kilometres?', a: 4280, unit: 'km',
-    fact: 'London sits at about 51.5° N, leaving 38.5° of latitude to the Pole: about 4,280 km.' },
-  { cat: 'Industry', q: 'How many tonnes does the iron structure of the Eiffel Tower weigh?', a: 7300, unit: 'tonnes',
-    fact: 'The puddled-iron frame weighs about 7,300 tonnes. With everything else added, the tower is around 10,100 tonnes.' },
-  { cat: 'Space', q: 'What is the average distance from the Earth to the Moon, in kilometres?', a: 384400, unit: 'km', log: true,
-    fact: 'On average the Moon is 384,400 km away, and it drifts about 3.8 cm further every year.' },
-  { cat: 'Christmas', q: 'In “The Twelve Days of Christmas”, how many gifts does my true love give me in total?', a: 364, unit: 'gifts',
-    fact: '12 partridges, 22 turtle doves, 30 French hens… 364 gifts in all: one for every day of the year bar one.' },
+  { cat: 'Science', q: 'How many bones are there in the adult human body?', a: 206, unit: 'bones',
+    fact: 'Babies are born with around 270 bones. Many fuse together as we grow, leaving 206 in an adult.' },
+  { cat: 'Nature', q: 'How tall is Hyperion, the world’s tallest known living tree, in metres?', a: 116, unit: 'metres',
+    fact: 'Hyperion, a coast redwood hidden in California’s Redwood National Park, stands about 115.9 m (380 ft) tall.' },
+  { cat: 'Pop Music', q: 'In what year did Spotify launch?', a: 2008, kind: 'year',
+    fact: 'Spotify opened to the public in Sweden in October 2008, with a mission to beat music piracy.' },
+  { cat: 'AI', q: 'In what year did Google DeepMind’s AlphaGo beat Go champion Lee Sedol?', a: 2016, kind: 'year',
+    fact: 'AlphaGo won the March 2016 match 4–1. Go was long thought too intuitive for computers to master.' },
+  { cat: 'Celebrities', q: 'How many shows did Taylor Swift play on her Eras Tour?', a: 149, unit: 'shows',
+    fact: '149 concerts across five continents between March 2023 and December 2024, the highest-grossing tour ever.' },
+  { cat: 'History', q: 'In what year did the Great Fire of London break out?', a: 1666, kind: 'year',
+    fact: 'It began in a baker’s shop on Pudding Lane in September 1666 and burned for four days.' },
+  { cat: 'Geography', q: 'Roughly how long is the River Nile, in kilometres?', a: 6650, unit: 'km',
+    fact: 'At about 6,650 km, the Nile flows through eleven countries on its way to the Mediterranean.' },
+  { cat: 'Industry', q: 'Approximately how many parts make up a Boeing 747?', a: 6000000, unit: 'parts', log: true,
+    fact: 'Boeing says a 747 is assembled from around six million parts, supplied by hundreds of companies.' },
+  { cat: 'Space', q: 'How many Earth days does it take Venus to rotate once on its axis?', a: 243, unit: 'Earth days',
+    fact: 'Venus spins so slowly that its day (243 Earth days) is longer than its year (225 Earth days).' },
+  { cat: 'Christmas', q: 'In what year did Norway first give London the Christmas tree that stands in Trafalgar Square?', a: 1947, kind: 'year',
+    fact: 'It is an annual thank-you for Britain’s support of Norway during the Second World War.' },
 ];
 
 const COLORS = ['#ff6b7f', '#f6c65b', '#8fd0ff', '#8ee28a', '#c79bff', '#ff9f5a', '#5eead4', '#f472b6', '#a3e635', '#60a5fa', '#fbbf24', '#e2e8f0'];
@@ -642,7 +642,16 @@ const Sound = {
     this.hit(end, .25, 6500, 1.2, 'highpass');
   },
   join() { if (!this.ok()) return; const t = this.ctx.currentTime; [784, 1047, 1319].forEach((f, i) => this.tone(f, t + i * .07, .35, 'triangle', .14)); },
-  lock() { if (!this.ok()) return; const t = this.ctx.currentTime; this.tone(988, t, .18, 'square', .05); this.tone(1480, t + .06, .3, 'sine', .12); },
+  lock(n = 0) {
+    if (!this.ok()) return; const t = this.ctx.currentTime;
+    // each answer in is one whole tone (2 semitones) above the last
+    const f = 523.25 * Math.pow(2, 2 * n / 12);
+    this.tone(f, t, .35, 'triangle', .16); this.tone(f * 2, t, .25, 'sine', .06);
+  },
+  chime() {
+    if (!this.ok()) return; const t = this.ctx.currentTime;
+    this.tone(1318.5, t, .5, 'sine', .12); this.tone(1760, t + .13, .7, 'sine', .12); this.tone(2637, t, .3, 'sine', .03);
+  },
   pop() { if (!this.ok()) return; const t = this.ctx.currentTime; this.hit(t, .5, 140, .25, 'lowpass'); this.tone(523, t, .2, 'triangle', .12); },
   drumroll(sec) {
     if (!this.ok()) return; const t0 = this.ctx.currentTime; let t = t0;
@@ -834,7 +843,7 @@ function hostData(conn, d) {
       if (!(b >= 1 && b <= p.coins)) { try { p.conn.send({ t: 'notice', msg: 'That bet is not valid. Try again.' }); } catch {} sendView(p); return; }
       p.bet = b;
     }
-    p.guess = v; Sound.lock();
+    p.guess = v; Sound.lock(Math.max(0, Hs.players.filter(x => x.guess != null).length - 1));
     renderHost(); sendView(p); checkAllIn();
   }
 }
@@ -919,6 +928,7 @@ function startQuestion(i) {
   Hs.qi = i; Hs.phase = 'question'; Hs.busy = false;
   Hs.players.forEach(p => { p.guess = null; p.revealed = false; p.won = false; p.bet = 0; p.delta = 0; p.shown = undefined; });
   Hs.pot = 0; Hs.bonus = 0;
+  Sound.chime();
   const q = QUESTIONS[i];
   showIn('.hscreen', 'h-game');
   $('#h-cat').textContent = q.cat;
