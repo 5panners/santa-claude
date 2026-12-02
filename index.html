@@ -209,6 +209,7 @@ input:focus { border-color: var(--gold); outline: none; }
 .pin.answer b { top: 58px; color: var(--gold); font-weight: 700; font-size: .85rem; background: var(--night); padding: 0 6px; border-radius: 4px; z-index: 3; }
 @keyframes drop { from { transform: translateY(-30px); opacity: 0; } to { transform: none; opacity: 1; } }
 
+#host.playing .hostbar .brand { display: none; }
 .controls { display: flex; justify-content: flex-end; gap: 12px; flex-wrap: wrap; min-height: 58px; }
 .controls .btn.big { font-size: 1rem; padding: 10px 22px; border-radius: 12px; }
 @media (max-width: 700px) { .controls { flex-wrap: nowrap; min-height: 40px; gap: 8px; } .controls .btn.big { font-size: .9rem; padding: 8px 16px; white-space: nowrap; } #h-game.dense .controls { min-height: 40px; } }
@@ -954,6 +955,7 @@ function cardHtml(p, mode) {
 }
 function sizeCls(n) { return n > 8 ? 'n-big' : n > 4 ? 'n-mid' : ''; }
 function renderHost() {
+  $('#host').classList.toggle('playing', ['question', 'reveal', 'result'].includes(Hs.phase));
   if (Hs.phase === 'lobby') {
     const np = Hs.players.length, nslots = Math.min(MAX_PLAYERS, Math.max(4, np + 1)), slots = [];
     for (let i = 0; i < nslots; i++) slots.push(cardHtml(Hs.players[i], 'lobby'));
@@ -981,6 +983,7 @@ function startQuestion(i) {
   const q = QUESTIONS[i];
   showIn('.hscreen', 'h-game');
   $('#h-game').classList.toggle('dense', Hs.players.length > 6);
+  $('#host').classList.add('playing');
   $('#h-cat').textContent = q.cat;
   $('#h-qnum').textContent = `Question ${i + 1} of ${QUESTIONS.length}`;
   $('#h-qtext').textContent = q.q;
@@ -1143,6 +1146,7 @@ async function runReveal() {
 
 function showFinal() {
   Hs.phase = 'final';
+  $('#host').classList.remove('playing');
   showIn('.hscreen', 'h-final');
   const gold = isGold();
   const sorted = [...Hs.players].sort((a, b) => pts(b) - pts(a));
