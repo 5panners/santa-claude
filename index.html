@@ -209,7 +209,8 @@ input:focus { border-color: var(--gold); outline: none; }
 .pin.answer b { top: 58px; color: var(--gold); font-weight: 700; font-size: .85rem; background: var(--night); padding: 0 6px; border-radius: 4px; z-index: 3; }
 @keyframes drop { from { transform: translateY(-30px); opacity: 0; } to { transform: none; opacity: 1; } }
 
-#host.playing .hostbar .brand { display: none; }
+#host.playing .hostbar .brand, #host.playing #h-conn:not(.bad) { display: none; }
+#host.playing .hostbar { margin-bottom: 4px; min-height: 0; }
 .controls { display: flex; justify-content: flex-end; gap: 12px; flex-wrap: wrap; min-height: 58px; }
 .controls .btn.big { font-size: 1rem; padding: 10px 22px; border-radius: 12px; }
 @media (max-width: 700px) { .controls { flex-wrap: nowrap; min-height: 40px; gap: 8px; } .controls .btn.big { font-size: .9rem; padding: 8px 16px; white-space: nowrap; } #h-game.dense .controls { min-height: 40px; } }
@@ -853,7 +854,7 @@ function drawQr(text) {
   box.replaceChildren(cv);
   box.hidden = false;
 }
-function setConn(ok) { $('#h-conn').innerHTML = ok ? '<span class="dot"></span> Game open' : '<span class="dot" style="background:var(--berry);box-shadow:0 0 10px var(--berry)"></span> Reconnecting…'; }
+function setConn(ok) { $('#h-conn').classList.toggle('bad', !ok); $('#h-conn').innerHTML = ok ? '<span class="dot"></span> Game open' : '<span class="dot" style="background:var(--berry);box-shadow:0 0 10px var(--berry)"></span> Reconnecting…'; }
 
 function hostData(conn, d) {
   if (!d || typeof d !== 'object') return;
