@@ -490,17 +490,21 @@ input[type=range].slider::-moz-range-thumb { width: 36px; height: 36px; border-r
 
 <div id="toast" hidden></div>
 
+<script src="questions.js"></script>
 <script>
 /* =====================================================================
    QUESTIONS — every answer is a number. log:true scores by how many
    times off you are (fair for huge numbers); otherwise by plain distance.
    ===================================================================== */
-const QUESTIONS = [
-  { cat: 'Science', q: 'How many bones are there in the adult human body?', a: 206, unit: 'bones',
-    fact: 'Babies are born with around 270 bones. Many fuse together as we grow, leaving 206 in an adult.' },
-  { cat: 'Pop Music', q: 'In what year did Spotify launch?', a: 2008, kind: 'year',
-    fact: 'Spotify opened to the public in Sweden in October 2008, with a mission to beat music piracy.' },
-];
+let QUESTIONS = ALL_Q.slice(0, 10);   // the ten questions of the current game (see startGame)
+function pickQuestions() {
+  // each game plays the next block of ten from the bank of 200, remembered between visits
+  const blocks = Math.floor(ALL_Q.length / 10);
+  let b = 0; try { b = parseInt(localStorage.getItem('sc-block'), 10) || 0; } catch {}
+  b = ((b % blocks) + blocks) % blocks;
+  QUESTIONS = ALL_Q.slice(b * 10, b * 10 + 10);
+  try { localStorage.setItem('sc-block', String((b + 1) % blocks)); } catch {}
+}
 
 const COLORS = ['#ff6b7f', '#f6c65b', '#8fd0ff', '#8ee28a', '#c79bff', '#ff9f5a', '#5eead4', '#f472b6', '#a3e635', '#60a5fa', '#fbbf24', '#e2e8f0'];
 const MAX_PLAYERS = 12;
@@ -929,7 +933,7 @@ function startQuestion(i) {
   document.body.classList.remove('tense');
   renderHost(); broadcast();
 }
-function startGame() { Hs.players.forEach(resetPlayer); startQuestion(0); }
+function startGame() { pickQuestions(); Hs.players.forEach(resetPlayer); startQuestion(0); }
 /* Gold Rush ends early once one player (or nobody) has coins left; otherwise after the last question */
 function gameOver() {
   if (Hs.qi + 1 >= QUESTIONS.length) return true;
