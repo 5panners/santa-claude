@@ -141,7 +141,7 @@ const BANK = {
     ['Roughly how many millions of people live in Greater Tokyo?', 37, 'million', 'Greater Tokyo is the world’s largest urban area, with about 37 million people.'],
     ['What is the circumference of the Earth at the equator, in kilometres?', 40075, 'km', 'The Earth measures 40,075 km around the equator.'],
     ['How tall is Mount Kilimanjaro, in metres?', 5895, 'metres', 'Africa’s tallest mountain, in Tanzania, is a volcano standing alone on the plain.'],
-    ['How far below sea level is the shore of the Dead Sea, in metres?', 430, 'metres', 'About 430 metres below sea level, the lowest dry land on Earth.'],
+    ['How deep is the Dead Sea at its deepest point, in metres?', 304, 'metres', 'The Dead Sea is about 304 metres deep, and its shore, roughly 430 metres below sea level, is the lowest dry land on Earth.'],
     ['How many countries are there in Africa?', 54, 'countries', 'Africa has 54 countries, the most of any continent.'],
     ['How tall is the Statue of Liberty from the ground to the torch, in metres?', 93, 'metres', 'The statue is 46 m tall and its pedestal makes up the rest of the 93 m.'],
     ['Roughly how far is it from London to New York, in kilometres?', 5570, 'km', 'It’s about 5,570 km, or 3,460 miles, as the crow flies.'],
